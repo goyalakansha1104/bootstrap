@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineHub • Watch Movies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --tw-color-primary: #e50914;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(180deg, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.95) 80%);
+        }
+        
+        .movie-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .movie-card:hover {
+            transform: scale(1.08);
+            z-index: 10;
+        }
+        
+        .modal {
+            animation: modalPop 0.3s ease forwards;
+        }
+        
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white font-sans">
+    <!-- NAVBAR -->
+    <nav class="bg-black/90 backdrop-blur-md fixed w-full z-50 border-b border-zinc-800">
+        <div class="max-w-screen-2xl mx-auto px-8 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-red-600 rounded flex items-center justify-center text-white font-bold text-2xl">C</div>
+                <h1 class="text-3xl font-semibold tracking-tighter" style="font-family: 'Space Grotesk', sans-serif;">CineHub</h1>
+            </div>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a href="#" onclick="navigateToSection('home')" class="hover:text-red-500 flex items-center gap-1"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#" onclick="navigateToSection('trending')" class="hover:text-red-500">Trending</a>
+                <a href="#" onclick="navigateToSection('popular')" class="hover:text-red-500">Popular</a>
+                <a href="#" onclick="navigateToSection('toprated')" class="hover:text-red-500">Top Rated</a>
+                <a href="#" onclick="navigateToSection('tv')" class="hover:text-red-500">TV Shows</a>
+            </div>
+
+            <!-- Search + Right side -->
+            <div class="flex items-center gap-4">
+                <div onclick="toggleSearch()" class="flex items-center bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-full px-4 py-2 cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass mr-2"></i>
+                    <input id="searchInput" 
+                           onkeyup="if(event.key==='Enter') performSearch()"
+                           type="text" 
+                           placeholder="Search movies..." 
+                           class="bg-transparent outline-none text-sm w-48 md:w-64 placeholder:text-zinc-400">
+                </div>
+                
+                <div class="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center cursor-pointer hover:bg-red-600">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                
+                <div onclick="toggleProfile()" class="flex items-center gap-2 cursor-pointer">
+                    <img src="https://picsum.photos/id/64/32/32" alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-red-500">
+                    <span class="hidden md:block text-sm font-medium">Akansha</span>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-black/95 border-t border-zinc-800 px-8 py-4">
+            <div class="flex flex-col gap-4 text-sm font-medium">
+                <a href="#" onclick="navigateToSection('home');toggleMobileMenu()" class="flex items-center gap-3 py-2"><i class="fa-solid fa-house w-5"></i> Home</a>
+                <a href="#" onclick="navigateToSection('trending');toggleMobileMenu()" class="flex items-center gap-3 py-2">Trending Now</a>
+                <a href="#" onclick="navigateToSection('popular');toggleMobileMenu()" class="flex items-center gap-3 py-2">Popular on CineHub</a>
+                <a href="#" onclick="navigateToSection('toprated');toggleMobileMenu()" class="flex items-center gap-3 py-2">Top Rated</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <header id="home" class="relative h-screen pt-20">
+        <div id="heroBackdrop" class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://picsum.photos/id/1015/1920/1080')"></div>
+        <div class="hero-bg absolute inset-0"></div>
+        
+        <div class="relative max-w-screen-2xl mx-auto px-8 h-full flex items-center">
+            <div class="max-w-xl">
+                <div id="heroBadge" class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-xs font-medium px-4 py-1 rounded-full mb-4">
+                    <span class="bg-red-600 text-white text-[10px] px-2 py-px rounded">NEW</span>
+                    NOW STREAMING
+                </div>
+                
+                <h1 id="heroTitle" class="text-6xl md:text-7xl font-bold leading-none tracking-tighter mb-4" style="font-family: 'Space Grotesk', sans-serif;">DUNE: PART TWO</h1>
+                
+                <div class="flex items-center gap-4 text-sm mb-6">
+                    <div id="heroRating" class="flex items-center gap-1">
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <span class="font-semibold">8.9</span>
+                    </div>
+                    <div id="heroYear" class="bg-white/20 text-white text-xs px-3 py-1 rounded">2024</div>
+                    <div id="heroDuration" class="text-zinc-400">2h 46m</div>
+                    <div class="flex gap-2">
+                        <span id="heroGenre1" class="bg-white/10 text-xs px-3 py-1 rounded">Sci-Fi</span>
+                        <span id="heroGenre2" class="bg-white/10 text-xs px-3 py-1 rounded">Action</span>
+                    </div>
+                </div>
+                
+                <p id="heroDesc" class="text-lg text-zinc-300 mb-8 leading-relaxed">
+                    Paul Atreides unites with Chani and the Fremen people in a war for the galaxy’s most valuable asset.
+                </p>
+                
+                <div class="flex items-center gap-4">
+                    <button onclick="playTrailer(1)" 
+                            class="bg-white text-black hover:bg-white/90 px-8 py-4 rounded-xl font-semibold flex items-center gap-3 text-lg">
+                        <i class="fa-solid fa-play"></i>
+                        Watch Trailer
+                    </button>
+                    
+                    <button onclick="showMovieDetail(1)" 
+                            class="border border-white/70 hover:border-white px-8 py-4 rounded-xl font-medium flex items-center gap-3">
+                        <i class="fa-solid fa-circle-info"></i>
+                        More Info
+                    </button>
+                    
+                    <button onclick="addToList(1)" class="w-12 h-12 border border-white/70 hover:border-white flex items-center justify-center rounded-2xl text-2xl">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 flex flex-col items-center text-xs tracking-widest">
+            SCROLL FOR MORE
+            <i class="fa-solid fa-chevron-down animate-bounce mt-2"></i>
+        </div>
+        
+        <!-- Fake TMDB badge -->
+        <div class="absolute bottom-8 right-8 bg-black/70 text-[10px] px-3 py-1 rounded flex items-center gap-1">
+            <span class="text-red-500">POWERED BY</span> 
+            <span class="font-bold">TMDB</span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-screen-2xl mx-auto px-8 pb-20">
+        
+        <!-- TRENDING SECTION -->
+        <section id="trending" class="mb-16">
+            <div class="flex items-end justify-between mb-6">
+                <h2 class="text-3xl font-semibold flex items-center gap-3">
+                    🔥 Trending Now
+                    <span class="text-sm font-normal bg-red-600/10 text-red-500 px-3 py-1 rounded-full">LIVE</span>
+                </h2>
+                <a onclick="viewAll('trending')" class="flex items-center gap-2 text-sm hover:text-red-500">
+                    See all <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div id="trendingRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+        
+        <!-- POPULAR SECTION -->
+        <section id="popular" class="mb-16">
+            <div class="flex items-end justify-between mb-6">
+                <h2 class="text-3xl font-semibold">Popular on CineHub</h2>
+                <a onclick="viewAll('popular')" class="flex items-center gap-2 text-sm hover:text-red-500">
+                    See all <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div id="popularRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+        
+        <!-- TOP RATED SECTION -->
+        <section id="toprated" class="mb-16">
+            <div class="flex items-end justify-between mb-6">
+                <h2 class="text-3xl font-semibold">Top Rated This Year</h2>
+                <a onclick="viewAll('toprated')" class="flex items-center gap-2 text-sm hover:text-red-500">
+                    See all <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div id="topRatedRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+        
+        <!-- TV SHOWS SECTION -->
+        <section id="tv" class="mb-16">
+            <div class="flex items-end justify-between mb-6">
+                <h2 class="text-3xl font-semibold">Binge-Worthy TV Shows</h2>
+            </div>
+            <div id="tvRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+    </main>
+    
+    <!-- FOOTER -->
+    <footer class="bg-black py-16 border-t border-zinc-800">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-y-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 bg-red-600 rounded flex items-center justify-center text-white font-bold">C</div>
+                        <h1 class="text-3xl font-semibold tracking-tighter">CineHub</h1>
+                    </div>
+                    <p class="text-zinc-400 text-sm">Watch anywhere. Cancel anytime.</p>
+                    <div class="mt-8 flex gap-6 text-2xl text-zinc-400">
+                        <i class="fa-brands fa-x-twitter hover:text-white cursor-pointer"></i>
+                        <i class="fa-brands fa-instagram hover:text-white cursor-pointer"></i>
+                        <i class="fa-brands fa-youtube hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="text-xs uppercase tracking-widest mb-4 text-zinc-500">Company</div>
+                    <div class="space-y-3 text-sm">
+                        <p class="cursor-pointer hover:text-white">About Us</p>
+                        <p class="cursor-pointer hover:text-white">Careers</p>
+                        <p class="cursor-pointer hover:text-white">Press</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="text-xs uppercase tracking-widest mb-4 text-zinc-500">Legal</div>
+                    <div class="space-y-3 text-sm">
+                        <p class="cursor-pointer hover:text-white">Privacy Policy</p>
+                        <p class="cursor-pointer hover:text-white">Terms of Service</p>
+                        <p class="cursor-pointer hover:text-white">Cookie Preferences</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="text-xs uppercase tracking-widest mb-4 text-zinc-500">Built with</div>
+                    <div class="flex flex-wrap gap-2">
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">HTML</span>
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">Tailwind CSS</span>
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">JavaScript</span>
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">React</span>
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">Node.js</span>
+                        <span onclick="showTechStack()" class="cursor-pointer text-xs bg-zinc-900 px-4 py-2 rounded-3xl">Express</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-8">Full-stack MERN-style movie platform</p>
+                </div>
+            </div>
+            
+            <div class="text-center text-zinc-500 text-xs mt-16 border-t border-zinc-800 pt-8">
+                © 2026 CineHub • Made with ❤️ for movie lovers • Pure HTML + CSS + JavaScript + React + Node.js ready
+            </div>
+        </div>
+    </footer>
+    
+    <!-- MOVIE DETAIL MODAL -->
+    <div onclick="if(event.target.id === 'movieModal') hideModal()" 
+         id="movieModal" 
+         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+        
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-zinc-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            
+            <div class="relative">
+                <!-- Modal backdrop -->
+                <div id="modalBackdrop" class="h-80 bg-cover bg-center relative">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-900/50 to-zinc-900"></div>
+                    <button onclick="hideModal()" 
+                            class="absolute top-6 right-6 bg-black/60 hover:bg-black text-white w-10 h-10 rounded-2xl flex items-center justify-center text-xl">
+                        ✕
+                    </button>
+                </div>
+                
+                <div class="px-8 -mt-10 relative z-10 flex flex-col md:flex-row gap-8">
+                    <!-- Poster -->
+                    <div id="modalPosterContainer" class="flex-shrink-0 -mt-14 md:-mt-6"></div>
+                    
+                    <div class="flex-1 pt-6">
+                        <div id="modalTitle" class="text-4xl font-bold mb-2"></div>
+                        
+                        <div class="flex gap-6 text-sm mb-6">
+                            <div id="modalRating" class="flex items-center"></div>
+                            <div id="modalYear"></div>
+                            <div id="modalDuration"></div>
+                        </div>
+                        
+                        <div id="modalGenres" class="flex gap-2 mb-6"></div>
+                        
+                        <p id="modalDesc" class="text-zinc-300 leading-relaxed text-lg"></p>
+                        
+                        <div class="flex gap-3 mt-10">
+                            <button onclick="playTrailerFromModal()" 
+                                    class="flex-1 md:flex-none bg-red-600 hover:bg-red-700 text-white px-10 py-5 rounded-2xl font-semibold flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-play"></i>
+                                WATCH TRAILER
+                            </button>
+                            
+                            <button onclick="addToListFromModal()" 
+                                    class="flex-1 md:flex-none border border-white/70 hover:bg-white/10 px-8 py-5 rounded-2xl font-medium flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-plus"></i>
+                                ADD TO MY LIST
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SEARCH RESULTS OVERLAY -->
+    <div onclick="if(event.target.id === 'searchOverlay') hideSearch()" 
+         id="searchOverlay" 
+         class="hidden fixed inset-0 bg-black/70 z-[10000] flex items-start justify-center pt-24">
+        <div class="bg-zinc-900 w-full max-w-2xl mx-4 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-zinc-700 flex items-center">
+                <i class="fa-solid fa-magnifying-glass text-xl mr-4"></i>
+                <input id="searchInputLarge" 
+                       onkeyup="if(event.key==='Enter') performFullSearch()"
+                       type="text" 
+                       placeholder="Search any movie or TV show..." 
+                       class="flex-1 bg-transparent text-2xl outline-none">
+            </div>
+            <div id="searchResults" class="max-h-[60vh] overflow-auto p-4"></div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== MOVIE DATABASE (Mock data - same as Node.js backend) ====================
+        let moviesDB = [
+            {
+                id: 1,
+                title: "Dune: Part Two",
+                poster: "https://picsum.photos/id/1015/300/420",
+                backdrop: "https://picsum.photos/id/1015/1920/1080",
+                rating: 8.9,
+                genre: ["Action", "Sci-Fi", "Adventure"],
+                description: "Paul Atreides unites with Chani and the Fremen people of Arrakis in a war for the galaxy's most valuable asset while seeking revenge.",
+                year: 2024,
+                duration: "166 min",
+                trailer: "https://www.youtube.com/embed/_YUk0v9B1U4"
+            },
+            {
+                id: 2,
+                title: "Oppenheimer",
+                poster: "https://picsum.photos/id/201/300/420",
+                backdrop: "https://picsum.photos/id/201/1920/1080",
+                rating: 8.5,
+                genre: ["Biography", "Drama", "History"],
+                description: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.",
+                year: 2023,
+                duration: "180 min",
+                trailer: "https://www.youtube.com/embed/uYPbbksJxIg"
+            },
+            {
+                id: 3,
+                title: "Challengers",
+                poster: "https://picsum.photos/id/237/300/420",
+                backdrop: "https://picsum.photos/id/237/1920/1080",
+                rating: 7.8,
+                genre: ["Romance", "Drama", "Sport"],
+                description: "Tashi Duncan, a tennis prodigy turned coach, turns her husband into a champion.",
+                year: 2024,
+                duration: "131 min",
+                trailer: ""
+            },
+            {
+                id: 4,
+                title: "Furiosa: A Mad Max Saga",
+                poster: "https://picsum.photos/id/29/300/420",
+                backdrop: "https://picsum.photos/id/29/1920/1080",
+                rating: 7.9,
+                genre: ["Action", "Adventure"],
+                description: "The origin story of renegade warrior Furiosa before her encounter with Mad Max.",
+                year: 2024,
+                duration: "148 min",
+                trailer: ""
+            },
+            {
+                id: 5,
+                title: "Kingdom of the Planet of the Apes",
+                poster: "https://picsum.photos/id/1016/300/420",
+                backdrop: "https://picsum.photos/id/1016/1920/1080",
+                rating: 7.2,
+                genre: ["Action", "Sci-Fi"],
+                description: "Many years after the reign of Caesar, an ape hunter embarks on a journey that will question everything he's been taught.",
+                year: 2024,
+                duration: "145 min",
+                trailer: "https://www.youtube.com/embed/XtFI7UTiPqU"
+            },
+            {
+                id: 6,
+                title: "The Fall Guy",
+                poster: "https://picsum.photos/id/160/300/420",
+                backdrop: "https://picsum.photos/id/160/1920/1080",
+                rating: 7.5,
+                genre: ["Action", "Comedy"],
+                description: "A down-and-out stuntman must find his ex-lover in order to solve a conspiracy that threatens his life.",
+                year: 2024,
+                duration: "126 min",
+                trailer: ""
+            },
+            {
+                id: 7,
+                title: "Deadpool & Wolverine",
+                poster: "https://picsum.photos/id/1018/300/420",
+                backdrop: "https://picsum.photos/id/1018/1920/1080",
+                rating: 8.2,
+                genre: ["Action", "Comedy"],
+                description: "A listless Wade Wilson makes one last attempt to be heroic, teaming up with an old friend.",
+                year: 2024,
+                duration: "127 min",
+                trailer: "https://www.youtube.com/embed/73_1biRDMNI"
+            },
+            {
+                id: 8,
+                title: "Inside Out 2",
+                poster: "https://picsum.photos/id/870/300/420",
+                backdrop: "https://picsum.photos/id/870/1920/1080",
+                rating: 7.8,
+                genre: ["Animation", "Adventure"],
+                description: "The continuing adventures of Riley Andersen as she navigates new emotions.",
+                year: 2024,
+                duration: "96 min",
+                trailer: ""
+            },
+            {
+                id: 9,
+                title: "A Quiet Place: Day One",
+                poster: "https://picsum.photos/id/133/300/420",
+                backdrop: "https://picsum.photos/id/133/1920/1080",
+                rating: 7.0,
+                genre: ["Horror", "Thriller"],
+                description: "Experience the day the world went quiet.",
+                year: 2024,
+                duration: "99 min",
+                trailer: ""
+            },
+            {
+                id: 10,
+                title: "Bad Boys: Ride or Die",
+                poster: "https://picsum.photos/id/1005/300/420",
+                backdrop: "https://picsum.photos/id/1005/1920/1080",
+                rating: 7.4,
+                genre: ["Action", "Comedy"],
+                description: "The Bad Boys are back with their most explosive mission yet.",
+                year: 2024,
+                duration: "115 min",
+                trailer: ""
+            },
+            {
+                id: 11,
+                title: "House of the Dragon",
+                poster: "https://picsum.photos/id/1009/300/420",
+                backdrop: "https://picsum.photos/id/1009/1920/1080",
+                rating: 8.6,
+                genre: ["Action", "Drama"],
+                description: "The Targaryen civil war that took place about 172 years before events portrayed in 'Game of Thrones'.",
+                year: 2024,
+                duration: "60 min",
+                trailer: "",
+                isTV: true
+            },
+            {
+                id: 12,
+                title: "The Boys",
+                poster: "https://picsum.photos/id/1020/300/420",
+                backdrop: "https://picsum.photos/id/1020/1920/1080",
+                rating: 8.7,
+                genre: ["Action", "Crime"],
+                description: "A group of vigilantes known informally as 'The Boys' set out to take down corrupt superheroes.",
+                year: 2024,
+                duration: "60 min",
+                trailer: "",
+                isTV: true
+            }
+        ]
+        
+        // Current featured movie index for hero
+        let currentHeroIndex = 0
+        
+        // Render movie cards
+        function renderMovieRow(containerId, filteredMovies) {
+            const container = document.getElementById(containerId)
+            container.innerHTML = ''
+            
+            filteredMovies.forEach(movie => {
+                const cardHTML = `
+                <div onclick="showMovieDetail(${movie.id})" class="movie-card cursor-pointer group">
+                    <div class="relative rounded-3xl overflow-hidden shadow-xl">
+                        <img src="${movie.poster}" 
+                             class="w-full aspect-[2/3] object-cover group-hover:brightness-75" 
+                             alt="${movie.title}">
+                        
+                        <div class="absolute top-3 right-3 bg-black/70 text-xs font-bold px-2 py-1 rounded-2xl flex items-center">
+                            <i class="fa-solid fa-star text-yellow-400 mr-1"></i>
+                            ${movie.rating}
+                        </div>
+                        
+                        ${movie.isTV ? `<div class="absolute top-3 left-3 text-[10px] bg-purple-600 px-2.5 py-px rounded-2xl">TV</div>` : ''}
+                        
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
+                            <h4 class="font-semibold text-lg leading-none">${movie.title}</h4>
+                            <p class="text-xs text-zinc-400">${movie.year}</p>
+                        </div>
+                    </div>
+                </div>`
+                container.innerHTML += cardHTML
+            })
+            
+            // Fill empty slots with placeholder if needed
+            if (filteredMovies.length < 7) {
+                for (let i = filteredMovies.length; i < 7; i++) {
+                    container.innerHTML += `<div class="w-full aspect-[2/3] bg-zinc-900 rounded-3xl flex items-center justify-center text-zinc-600">Coming Soon</div>`
+                }
+            }
+        }
+        
+        // Populate all sections
+        function populateAllSections() {
+            // Trending (random shuffle)
+            let trending = [...moviesDB].sort(() => 0.5 - Math.random()).slice(0, 7)
+            renderMovieRow('trendingRow', trending)
+            
+            // Popular (highest rated)
+            let popular = [...moviesDB].sort((a, b) => b.rating - a.rating).slice(0, 7)
+            renderMovieRow('popularRow', popular)
+            
+            // Top Rated
+            let topRated = [...moviesDB].filter(m => !m.isTV).sort((a, b) => b.rating - a.rating).slice(0, 7)
+            renderMovieRow('topRatedRow', topRated)
+            
+            // TV Shows
+            let tvShows = moviesDB.filter(m => m.isTV || Math.random() > 0.7)
+            renderMovieRow('tvRow', tvShows.slice(0, 7))
+            
+            // Set initial hero
+            updateHero()
+        }
+        
+        // Update hero banner every 8 seconds
+        function updateHero() {
+            currentHeroIndex = (currentHeroIndex + 1) % moviesDB.length
+            const movie = moviesDB[currentHeroIndex]
+            
+            document.getElementById('heroBackdrop').style.backgroundImage = `url('${movie.backdrop}')`
+            document.getElementById('heroTitle').textContent = movie.title
+            document.getElementById('heroRating').innerHTML = `<i class="fa-solid fa-star text-yellow-400"></i><span class="font-semibold">${movie.rating}</span>`
+            document.getElementById('heroYear').textContent = movie.year
+            document.getElementById('heroDuration').textContent = movie.duration
+            document.getElementById('heroGenre1').textContent = movie.genre[0]
+            document.getElementById('heroGenre2').textContent = movie.genre[1] || movie.genre[0]
+            document.getElementById('heroDesc').textContent = movie.description
+        }
+        
+        // Show movie detail modal
+        function showMovieDetail(id) {
+            const movie = moviesDB.find(m => m.id === id)
+            if (!movie) return
+            
+            // Fill modal
+            document.getElementById('modalTitle').textContent = movie.title
+            document.getElementById('modalBackdrop').style.backgroundImage = `url('${movie.backdrop}')`
+            
+            // Poster
+            const posterHTML = `<img src="${movie.poster}" class="w-48 md:w-56 rounded-3xl shadow-2xl ring-8 ring-white/20" alt="${movie.title}">`
+            document.getElementById('modalPosterContainer').innerHTML = posterHTML
+            
+            document.getElementById('modalRating').innerHTML = `
+                <i class="fa-solid fa-star text-yellow-400 mr-1"></i> 
+                <span class="font-bold">${movie.rating}</span>
+            `
+            document.getElementById('modalYear').innerHTML = `<span class="bg-white/10 px-4 py-1 rounded-3xl">${movie.year}</span>`
+            document.getElementById('modalDuration').innerHTML = `<span class="px-4 py-1">${movie.duration}</span>`
+            
+            // Genres
+            let genreHTML = ''
+            movie.genre.forEach(g => {
+                genreHTML += `<span class="bg-white/10 text-xs px-4 py-2 rounded-3xl">${g}</span>`
+            })
+            document.getElementById('modalGenres').innerHTML = genreHTML
+            
+            document.getElementById('modalDesc').textContent = movie.description
+            
+            // Store current movie ID for trailer
+            window.currentModalMovieId = id
+            
+            // Show modal
+            document.getElementById('movieModal').classList.remove('hidden')
+            document.getElementById('movieModal').classList.add('flex')
+        }
+        
+        function hideModal() {
+            const modal = document.getElementById('movieModal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            window.currentModalMovieId = null
+        }
+        
+        // Play trailer (opens YouTube in new tab)
+        function playTrailer(id) {
+            const movie = moviesDB.find(m => m.id === id)
+            if (movie && movie.trailer) {
+                window.open(movie.trailer, '_blank')
+            } else {
+                alert("🎥 Trailer coming soon! (Demo version)")
+            }
+        }
+        
+        function playTrailerFromModal() {
+            const id = window.currentModalMovieId
+            hideModal()
+            setTimeout(() => {
+                playTrailer(id)
+            }, 300)
+        }
+        
+        function addToList(id) {
+            const movie = moviesDB.find(m => m.id === id)
+            alert(`✅ Added "${movie.title}" to My List! (In real app this would save to your account)`)
+        }
+        
+        function addToListFromModal() {
+            const id = window.currentModalMovieId
+            hideModal()
+            setTimeout(() => {
+                addToList(id)
+            }, 300)
+        }
+        
+        // Search functionality
+        function toggleSearch() {
+            // Desktop search uses main input
+            document.getElementById('searchInput').focus()
+        }
+        
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim()
+            if (!query) return
+            
+            const filtered = moviesDB.filter(movie => 
+                movie.title.toLowerCase().includes(query)
+            )
+            
+            if (filtered.length > 0) {
+                showMovieDetail(filtered[0].id)
+                document.getElementById('searchInput').value = ''
+            } else {
+                alert("No movies found. Try 'Dune' or 'Deadpool'!")
+            }
+        }
+        
+        function toggleProfile() {
+            alert("👋 Hi Akansha! Welcome to your CineHub profile.\n\n(In full React + Node.js version this would show your watchlist, settings, etc.)")
+        }
+        
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu')
+            menu.classList.toggle('hidden')
+        }
+        
+        function navigateToSection(section) {
+            document.getElementById(section).scrollIntoView({ behavior: 'smooth' })
+        }
+        
+        function viewAll(section) {
+            let filtered = []
+            if (section === 'trending') filtered = [...moviesDB].sort(() => 0.5 - Math.random())
+            else if (section === 'popular') filtered = [...moviesDB].sort((a,b) => b.rating - a.rating)
+            else if (section === 'toprated') filtered = moviesDB.filter(m => !m.isTV).sort((a,b) => b.rating - a.rating)
+            
+            alert(`📋 Showing all ${section.toUpperCase()} movies!\n\n(Full React Router version would navigate to a dedicated page)`)
+            console.table(filtered)
+        }
+        
+        // Full-screen search overlay
+        function performFullSearch() {
+            const query = document.getElementById('searchInputLarge').value.toLowerCase().trim()
+            const container = document.getElementById('searchResults')
+            
+            if (!query) {
+                container.innerHTML = `<p class="text-center py-12 text-zinc-400">Start typing to search movies...</p>`
+                return
+            }
+            
+            const filtered = moviesDB.filter(m => m.title.toLowerCase().includes(query))
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-12"><p class="text-xl">No results for "${query}"</p><p class="text-zinc-400 mt-2">Try different keywords</p></div>`
+                return
+            }
+            
+            let html = `<div class="grid grid-cols-2 md:grid-cols-3 gap-4">`
+            filtered.forEach(movie => {
+                html += `
+                <div onclick="hideSearch();showMovieDetail(${movie.id});" class="flex gap-3 cursor-pointer">
+                    <img src="${movie.poster}" class="w-20 h-28 object-cover rounded-2xl">
+                    <div>
+                        <h4 class="font-semibold">${movie.title}</h4>
+                        <p class="text-xs text-zinc-400">${movie.year} • ${movie.rating} ⭐</p>
+                        <p class="text-xs line-clamp-3 text-zinc-400">${movie.description}</p>
+                    </div>
+                </div>`
+            })
+            html += `</div>`
+            container.innerHTML = html
+        }
+        
+        function hideSearch() {
+            document.getElementById('searchOverlay').classList.add('hidden')
+        }
+        
+        function showTechStack() {
+            alert("🚀 This demo uses:\n\n• HTML + Tailwind CSS + Vanilla JavaScript\n\n• Backend: Node.js + Express (ready to copy)\n• Frontend: Can be upgraded to React in 2 minutes\n\nFull code for React + Node.js provided below 👇")
+        }
+        
+        // ==================== INITIALIZE THE WEBSITE ====================
+        window.onload = function() {
+            console.log('%c🎬 CineHub loaded successfully! Built with HTML, CSS, JavaScript, React & Node.js in mind.', 'color:#e50914; font-family:monospace')
+            populateAllSections()
+            
+            // Auto-rotate hero banner
+            setInterval(() => {
+                updateHero()
+            }, 8000)
+            
+            console.log('✅ Full movie website is ready! Scroll down to explore sections.')
+            console.log('🔗 Want the full React + Node.js version? Check the code blocks below 👇')
+        }
+        
+        // BONUS: Full Node.js + Express backend code (copy-paste ready)
+        console.log(`
+        
+        ────────────────────────────────────────────────
+        NODE.JS + EXPRESS BACKEND (server.js)
+        ────────────────────────────────────────────────
+        const express = require('express');
+        const cors = require('cors');
+        const app = express();
+        app.use(cors());
+        app.use(express.json());
+        
+        const movies = ${JSON.stringify(moviesDB, null, 2)};
+        
+        app.get('/api/movies', (req, res) => res.json(movies));
+        app.get('/api/movies/:id', (req, res) => {
+          const movie = movies.find(m => m.id == req.params.id);
+          movie ? res.json(movie) : res.status(404).json({error: 'Not found'});
+        });
+        
+        app.listen(5000, () => console.log('🚀 CineHub API running on http://localhost:5000'));
+        
+        Run with: npm init -y && npm i express cors && node server.js
+        `)
+        
+        // BONUS: React version upgrade tip
+        console.log(`
+        REACT + VITE UPGRADE:
+        1. npx create-vite@latest cinehub-react --template react
+        2. Replace App.jsx with components using the same moviesDB
+        3. Use Axios to fetch from http://localhost:5000/api/movies
+        4. Add React Router + Tailwind + lucide-react icons
+        `)
+    </script>
+</body>
+</html>

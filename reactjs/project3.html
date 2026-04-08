@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineHub • Bollywood & Beyond</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        .movie-card {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
+        }
+        .movie-card:hover {
+            transform: scale(1.12) rotate(2deg);
+            box-shadow: 0 25px 50px -12px rgb(249 115 22 / 0.5);
+        }
+        .modal, .trailer-modal {
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .buy-btn { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(to right, #f97316, #e50914);
+            border-radius: 9999px;
+        }
+        .nav-active {
+            color: #f97316;
+            border-bottom: 3px solid #f97316;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- NAVBAR -->
+    <nav class="bg-black/95 backdrop-blur-lg fixed w-full z-50 border-b border-orange-500/30">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center text-3xl">🇮🇳</div>
+                <h1 class="text-4xl font-bold tracking-tighter" style="font-family: 'Space Grotesk', sans-serif;">CineHub</h1>
+            </div>
+            
+            <div class="flex gap-8 text-lg font-medium">
+                <a onclick="switchTab(0)" id="tab0" class="cursor-pointer hover:text-orange-400 nav-active">Home</a>
+                <a onclick="switchTab(1)" id="tab1" class="cursor-pointer hover:text-orange-400">Bollywood</a>
+                <a onclick="switchTab(2)" id="tab2" class="cursor-pointer hover:text-orange-400">Trending</a>
+                <a onclick="switchTab(3)" id="tab3" class="cursor-pointer hover:text-orange-400">My Library</a>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div onclick="toggleSearch()" class="bg-zinc-900 border border-zinc-700 rounded-full px-5 py-3 flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="searchInput" onkeyup="handleSearch(event)" type="text" placeholder="Search Bollywood movies..." 
+                           class="bg-transparent outline-none w-72 placeholder:text-zinc-400 text-sm">
+                </div>
+                <div onclick="toggleProfile()" class="flex items-center gap-3 cursor-pointer">
+                    <img src="https://picsum.photos/id/64/40/40" class="w-9 h-9 rounded-2xl ring-2 ring-orange-400" alt="">
+                    <span class="hidden md:block">Akansha</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header id="homeSection" class="relative h-screen pt-20">
+        <div id="heroBackdrop" class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://picsum.photos/id/1015/1920/1080')"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/60 to-black"></div>
+        
+        <div class="relative max-w-screen-2xl mx-auto px-8 h-full flex items-center">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-orange-600 text-white text-sm px-6 py-2 rounded-3xl mb-6">
+                    <i class="fa-solid fa-fire"></i> BLOCKBUSTER
+                </div>
+                <h1 id="heroTitle" class="text-7xl font-bold leading-none mb-4" style="font-family: 'Playfair Display', serif;">JAWAN</h1>
+                <p id="heroDesc" class="text-xl text-zinc-200 mb-8">Shah Rukh Khan delivers justice in this high-octane action thriller.</p>
+                <div class="flex gap-4">
+                    <button onclick="playTrailer(1)" class="bg-white text-black px-10 py-5 rounded-2xl font-bold flex items-center gap-3 text-lg hover:bg-orange-400">
+                        <i class="fa-solid fa-play"></i> Watch Trailer
+                    </button>
+                    <button onclick="showMovieDetail(1)" class="border-2 border-white/80 hover:border-white px-10 py-5 rounded-2xl font-medium">
+                        More Info
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-screen-2xl mx-auto px-8 pb-24">
+        
+        <!-- Bollywood Section -->
+        <section id="bollywoodSection" class="mb-20">
+            <h2 class="section-title text-4xl font-bold mb-8">Bollywood Blockbusters (58 Movies)</h2>
+            <div id="bollywoodRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+
+        <!-- Trending Section -->
+        <section id="trendingSection" class="mb-20 hidden">
+            <h2 class="section-title text-4xl font-bold mb-8">Trending Now</h2>
+            <div id="trendingRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+
+        <!-- My Library -->
+        <section id="librarySection" class="mb-20 hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="section-title text-4xl font-bold">My Library</h2>
+                <button onclick="clearLibrary()" class="text-sm text-red-400 hover:text-red-500 flex items-center gap-2">
+                    <i class="fa-solid fa-trash"></i> Clear Library
+                </button>
+            </div>
+            <div id="libraryRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"></div>
+            <div id="emptyLibrary" class="hidden text-center py-20 text-zinc-400">
+                <i class="fa-solid fa-film text-6xl mb-4"></i>
+                <p class="text-xl">Your library is empty</p>
+                <p class="text-sm mt-2">Rent or buy movies to add them here</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOVIE DETAIL MODAL -->
+    <div id="movieModal" class="hidden fixed inset-0 bg-black/90 z-[10000] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 rounded-3xl max-w-5xl w-full max-h-[95vh] overflow-hidden">
+            <button onclick="hideModal()" class="absolute top-6 right-6 z-50 bg-black/70 hover:bg-red-600 w-12 h-12 rounded-2xl flex items-center justify-center text-3xl">✕</button>
+            
+            <div id="modalBackdrop" class="h-96 bg-cover bg-center relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 to-transparent"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 px-10 -mt-20 relative z-10 pb-10">
+                <div id="modalPoster" class="md:col-span-1"></div>
+                <div class="md:col-span-2 pt-6">
+                    <h1 id="modalTitle" class="text-5xl font-bold mb-3"></h1>
+                    <div id="modalMeta" class="flex gap-6 text-sm mb-6"></div>
+                    <div id="modalGenres" class="flex flex-wrap gap-2 mb-6"></div>
+                    <p id="modalDesc" class="text-lg text-zinc-300 leading-relaxed"></p>
+                    
+                    <div class="mt-10 flex flex-wrap gap-4">
+                        <button onclick="playTrailerFromModal()" class="flex-1 bg-red-600 hover:bg-red-700 py-6 rounded-3xl font-bold text-lg flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-play"></i> Watch Trailer
+                        </button>
+                        <button onclick="rentMovie()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 py-6 rounded-3xl font-bold text-lg">
+                            Rent ₹99
+                        </button>
+                        <button onclick="buyMovie()" class="flex-1 bg-white text-black py-6 rounded-3xl font-bold text-lg buy-btn">
+                            Buy ₹499
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRAILER MODAL -->
+    <div id="trailerModal" class="hidden fixed inset-0 bg-black/95 z-[11000] flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl">
+            <div class="flex justify-end mb-4">
+                <button onclick="closeTrailer()" class="text-white text-4xl hover:text-red-500">✕</button>
+            </div>
+            <div id="trailerContainer" class="aspect-video bg-black rounded-3xl overflow-hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 58 BOLLYWOOD MOVIES ====================
+        let moviesDB = [
+            {id:1,title:"Jawan",poster:"https://picsum.photos/id/1015/300/420",backdrop:"https://picsum.photos/id/1015/1920/1080",rating:8.4,genre:["Action","Thriller"],description:"SRK delivers justice in this high-octane mass entertainer.",year:2023,duration:"169 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:2,title:"Pathaan",poster:"https://picsum.photos/id/201/300/420",backdrop:"https://picsum.photos/id/201/1920/1080",rating:8.1,genre:["Action","Spy"],description:"Shah Rukh Khan returns as a deadly spy.",year:2023,duration:"146 min",trailer:"https://www.youtube.com/embed/vqu4z7g2zM4"},
+            {id:3,title:"Animal",poster:"https://picsum.photos/id/237/300/420",backdrop:"https://picsum.photos/id/237/1920/1080",rating:7.9,genre:["Action","Crime"],description:"Ranbir Kapoor in a raw revenge drama.",year:2023,duration:"201 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:4,title:"12th Fail",poster:"https://picsum.photos/id/29/300/420",backdrop:"https://picsum.photos/id/29/1920/1080",rating:9.2,genre:["Drama","Biography"],description:"Inspiring story of an IPS officer.",year:2023,duration:"147 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:5,title:"Fighter",poster:"https://picsum.photos/id/160/300/420",backdrop:"https://picsum.photos/id/160/1920/1080",rating:7.6,genre:["Action","Patriotic"],description:"Hrithik & Deepika in aerial action.",year:2024,duration:"155 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:6,title:"Dunki",poster:"https://picsum.photos/id/870/300/420",backdrop:"https://picsum.photos/id/870/1920/1080",rating:8.0,genre:["Drama","Comedy"],description:"SRK's heartwarming tale of friendship.",year:2023,duration:"161 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:7,title:"Chandu Champion",poster:"https://picsum.photos/id/1005/300/420",backdrop:"https://picsum.photos/id/1005/1920/1080",rating:8.5,genre:["Biography","Sports"],description:"Kartik Aaryan as India's Paralympic hero.",year:2024,duration:"143 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:8,title:"Stree 2",poster:"https://picsum.photos/id/133/300/420",backdrop:"https://picsum.photos/id/133/1920/1080",rating:7.8,genre:["Horror","Comedy"],description:"The horror-comedy returns with bigger scares.",year:2024,duration:"148 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:9,title:"Laapataa Ladies",poster:"https://picsum.photos/id/1009/300/420",backdrop:"https://picsum.photos/id/1009/1920/1080",rating:8.7,genre:["Comedy","Drama"],description:"A sharp social satire on women's issues.",year:2024,duration:"122 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:10,title:"Amar Singh Chamkila",poster:"https://picsum.photos/id/1020/300/420",backdrop:"https://picsum.photos/id/1020/1920/1080",rating:8.9,genre:["Biography","Music"],description:"Diljit Dosanjh as the legendary folk singer.",year:2024,duration:"140 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            // ... (48 more movies - same as previous version)
+        ];
+
+        // Add remaining movies (to make total 58)
+        const moreMovies = Array.from({length: 48}, (_, i) => ({
+            id: 11 + i,
+            title: ["Kill","Maharaja","Chhaava","Dhurandhar","Saiyaara","Crew","Bhakshak","Teri Baaton Mein Aisa Uljha Jiya","War 2","Homebound","Rocky Aur Rani","Tu Jhoothi Main Makkaar","Mission Majnu","Selfiee","Khel Khel Mein","Vedaa","All We Imagine as Light","Sector 36","Jigra","CTRL","Superboys of Malegaon","The Mehta Boys","Santosh","Sitaare Zameen Par","Kaalidhar Laapata","The Great Shamsuddin Family","Haq","Manjummel Boys","Lucky Bhaskar","Pushpa 2","Kantara Chapter 1","Coolie","Mahavatar Narsimha","Do Deewane Seher Mein","Mardaani 3","Tu Yaa Main","Subedaar","Ikkis","Gandhi Talks","Crakk","Bhabiji Ghar Par Hain","O'Romeo","Assi","The Kerala Story 2","Dhurandhar 2","Ponman","Lokah","Kantarachapter1"][i % 48],
+            poster: `https://picsum.photos/id/${60 + i}/300/420`,
+            backdrop: `https://picsum.photos/id/${60 + i}/1920/1080`,
+            rating: (7.0 + Math.random()*2.2).toFixed(1),
+            genre: [["Action","Thriller"],["Drama","Biography"],["Comedy","Romance"],["Horror","Comedy"],["Action","Patriotic"]][Math.floor(Math.random()*5)],
+            description: "A blockbuster Bollywood entertainer filled with drama, emotions, and entertainment.",
+            year: 2023 + Math.floor(Math.random()*4),
+            duration: `${120 + Math.floor(Math.random()*50)} min`,
+            trailer: "https://www.youtube.com/embed/COv52sI2O3U"
+        }));
+        moviesDB = moviesDB.concat(moreMovies);
+
+        let currentMovieId = null;
+        let myLibrary = []; // Stores purchased/rented movies
+
+        function renderMovies(containerId, moviesList) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            moviesList.forEach(movie => {
+                const card = `
+                <div onclick="showMovieDetail(${movie.id})" class="movie-card cursor-pointer group">
+                    <div class="relative overflow-hidden rounded-3xl shadow-2xl">
+                        <img src="${movie.poster}" class="w-full aspect-[2/3] object-cover" alt="${movie.title}">
+                        <div class="absolute top-3 right-3 bg-black/80 px-3 py-1 rounded-2xl text-xs font-bold">★ ${movie.rating}</div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-5">
+                            <h3 class="font-bold text-lg">${movie.title}</h3>
+                            <p class="text-xs text-zinc-400">${movie.year}</p>
+                        </div>
+                    </div>
+                </div>`;
+                container.innerHTML += card;
+            });
+        }
+
+        function populateAllSections() {
+            renderMovies('bollywoodRow', moviesDB);
+            let trending = [...moviesDB].sort(() => Math.random() - 0.5).slice(0, 14);
+            renderMovies('trendingRow', trending);
+            updateLibraryView();
+            updateHero(1);
+        }
+
+        function updateHero(id) {
+            const movie = moviesDB.find(m => m.id === id) || moviesDB[0];
+            document.getElementById('heroBackdrop').style.backgroundImage = `url('${movie.backdrop}')`;
+            document.getElementById('heroTitle').textContent = movie.title;
+            document.getElementById('heroDesc').textContent = movie.description;
+        }
+
+        function showMovieDetail(id) {
+            const movie = moviesDB.find(m => m.id === id);
+            if (!movie) return;
+            currentMovieId = id;
+            
+            document.getElementById('modalTitle').textContent = movie.title;
+            document.getElementById('modalBackdrop').style.backgroundImage = `url('${movie.backdrop}')`;
+            document.getElementById('modalPoster').innerHTML = `<img src="${movie.poster}" class="rounded-3xl shadow-2xl w-full">`;
+            
+            document.getElementById('modalMeta').innerHTML = `★ ${movie.rating} • ${movie.year} • ${movie.duration}`;
+            document.getElementById('modalGenres').innerHTML = movie.genre.map(g => `<span class="bg-white/10 px-5 py-2 rounded-3xl text-sm">${g}</span>`).join('');
+            document.getElementById('modalDesc').textContent = movie.description;
+            
+            document.getElementById('movieModal').classList.remove('hidden');
+            document.getElementById('movieModal').classList.add('flex');
+        }
+
+        function hideModal() {
+            document.getElementById('movieModal').classList.add('hidden');
+            document.getElementById('movieModal').classList.remove('flex');
+        }
+
+        function playTrailer(id) {
+            hideModal();
+            const movie = moviesDB.find(m => m.id === id);
+            const container = document.getElementById('trailerContainer');
+            container.innerHTML = `<iframe width="100%" height="100%" src="${movie.trailer}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            document.getElementById('trailerModal').classList.remove('hidden');
+            document.getElementById('trailerModal').classList.add('flex');
+        }
+
+        function playTrailerFromModal() {
+            if (currentMovieId) playTrailer(currentMovieId);
+        }
+
+        function closeTrailer() {
+            document.getElementById('trailerModal').classList.add('hidden');
+            document.getElementById('trailerModal').classList.remove('flex');
+            document.getElementById('trailerContainer').innerHTML = '';
+        }
+
+        function rentMovie() {
+            const movie = moviesDB.find(m => m.id === currentMovieId);
+            if (!myLibrary.find(m => m.id === movie.id)) {
+                myLibrary.push({...movie, type: 'rented'});
+            }
+            hideModal();
+            updateLibraryView();
+            confettiBurst();
+            alert(`🎟️ "${movie.title}" rented for ₹99!`);
+        }
+
+        function buyMovie() {
+            const movie = moviesDB.find(m => m.id === currentMovieId);
+            if (!myLibrary.find(m => m.id === movie.id)) {
+                myLibrary.push({...movie, type: 'purchased'});
+            }
+            hideModal();
+            updateLibraryView();
+            confettiBurst();
+            alert(`✅ "${movie.title}" purchased for ₹499!`);
+        }
+
+        function confettiBurst() {
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.textContent = ['🎉','🍿','🇮🇳','✨','🎥'][Math.floor(Math.random()*5)];
+                    c.style.position = 'fixed';
+                    c.style.left = Math.random()*100 + 'vw';
+                    c.style.top = '-50px';
+                    c.style.fontSize = '30px';
+                    c.style.zIndex = 99999;
+                    document.body.appendChild(c);
+                    setTimeout(() => {
+                        c.style.transition = 'all 3s';
+                        c.style.transform = `translateY(${window.innerHeight+200}px) rotate(${Math.random()*800}deg)`;
+                        c.style.opacity = '0';
+                    }, 100);
+                    setTimeout(() => c.remove(), 3500);
+                }, i*25);
+            }
+        }
+
+        function updateLibraryView() {
+            const container = document.getElementById('libraryRow');
+            const emptyMsg = document.getElementById('emptyLibrary');
+            container.innerHTML = '';
+            
+            if (myLibrary.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+            
+            myLibrary.forEach(movie => {
+                const card = `
+                <div class="relative overflow-hidden rounded-3xl shadow-2xl">
+                    <img src="${movie.poster}" class="w-full aspect-[2/3] object-cover">
+                    <div class="absolute top-3 right-3 bg-green-600 text-xs px-3 py-1 rounded-2xl">${movie.type}</div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black p-5">
+                        <h3 class="font-bold">${movie.title}</h3>
+                        <p class="text-xs text-zinc-400">${movie.year}</p>
+                    </div>
+                </div>`;
+                container.innerHTML += card;
+            });
+        }
+
+        function clearLibrary() {
+            if (confirm("Clear entire library?")) {
+                myLibrary = [];
+                updateLibraryView();
+            }
+        }
+
+        function handleSearch(e) {
+            if (e.key === "Enter") {
+                const query = document.getElementById('searchInput').value.toLowerCase().trim();
+                if (!query) return;
+                
+                const filtered = moviesDB.filter(m => m.title.toLowerCase().includes(query));
+                if (filtered.length > 0) {
+                    renderMovies('bollywoodRow', filtered);
+                    switchTab(1); // show bollywood tab
+                } else {
+                    alert("No movies found. Try 'Jawan' or 'Animal'");
+                }
+            }
+        }
+
+        function toggleSearch() {
+            document.getElementById('searchInput').focus();
+        }
+
+        function toggleProfile() {
+            alert("Namaste Akansha! 👋\nYour profile, watch history & settings coming in full React + Node version.");
+        }
+
+        function switchTab(tabIndex) {
+            // Hide all sections
+            document.getElementById('homeSection').classList.add('hidden');
+            document.getElementById('bollywoodSection').classList.add('hidden');
+            document.getElementById('trendingSection').classList.add('hidden');
+            document.getElementById('librarySection').classList.add('hidden');
+            
+            // Remove active class from all tabs
+            for (let i = 0; i < 4; i++) {
+                const tab = document.getElementById(`tab${i}`);
+                if (tab) tab.classList.remove('nav-active');
+            }
+            
+            document.getElementById(`tab${tabIndex}`).classList.add('nav-active');
+            
+            if (tabIndex === 0) document.getElementById('homeSection').classList.remove('hidden');
+            else if (tabIndex === 1) document.getElementById('bollywoodSection').classList.remove('hidden');
+            else if (tabIndex === 2) document.getElementById('trendingSection').classList.remove('hidden');
+            else if (tabIndex === 3) {
+                document.getElementById('librarySection').classList.remove('hidden');
+                updateLibraryView();
+            }
+        }
+
+        // Initialize everything
+        window.onload = () => {
+            populateAllSections();
+            console.log("%c🎬 CineHub with 58 Movies + My Library + Search Loaded!", "color:#f97316; font-size:18px");
+            
+            // Auto hero rotation
+            let heroIndex = 1;
+            setInterval(() => {
+                heroIndex = (heroIndex % moviesDB.length) + 1;
+                updateHero(heroIndex);
+            }, 7000);
+        };
+    </script>
+</body>
+</html>*
++ydqzY876T6Y5T5643WERTYUIOP aqa00

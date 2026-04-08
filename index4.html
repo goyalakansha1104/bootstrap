@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Form Validation using jQuery</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+
+body{
+background: linear-gradient(135deg,#4facfe,#00f2fe);
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Segoe UI;
+}
+
+.main-card{
+width:500px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.nav-tabs .nav-link{
+font-weight:600;
+}
+
+.error{
+color:red;
+font-size:13px;
+}
+
+input{
+border-radius:8px !important;
+}
+
+button{
+border-radius:8px !important;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card main-card">
+
+<div class="card-body p-4">
+
+<h3 class="text-center mb-4">
+<i class="bi bi-shield-lock"></i> jQuery Form Validation
+</h3>
+
+<!-- Tabs -->
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+
+<li class="nav-item">
+<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#login">Login</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#signup">Signup</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#change">Change</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#forget">Forget</button>
+</li>
+
+</ul>
+
+<div class="tab-content">
+
+<!-- LOGIN -->
+
+<div class="tab-pane fade show active" id="login">
+
+<form id="loginForm">
+
+<div class="mb-3">
+<label>Email</label>
+<input type="email" id="loginEmail" class="form-control">
+<div id="loginEmailError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>Password</label>
+<input type="password" id="loginPassword" class="form-control">
+<div id="loginPasswordError" class="error"></div>
+</div>
+
+<button class="btn btn-primary w-100">
+<i class="bi bi-box-arrow-in-right"></i> Login
+</button>
+
+</form>
+
+</div>
+
+
+<!-- SIGNUP -->
+
+<div class="tab-pane fade" id="signup">
+
+<form id="signupForm">
+
+<div class="mb-3">
+<label>Full Name</label>
+<input type="text" id="name" class="form-control">
+<div id="nameError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>Email</label>
+<input type="email" id="email" class="form-control">
+<div id="emailError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>Password</label>
+<input type="password" id="password" class="form-control">
+<div id="passwordError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>Confirm Password</label>
+<input type="password" id="confirmPassword" class="form-control">
+<div id="confirmPasswordError" class="error"></div>
+</div>
+
+<div class="form-check mb-3">
+<input type="checkbox" id="terms" class="form-check-input">
+<label class="form-check-label">Accept Terms</label>
+</div>
+<div id="termsError" class="error"></div>
+
+<button class="btn btn-success w-100">
+<i class="bi bi-person-plus"></i> Signup
+</button>
+
+</form>
+
+</div>
+
+
+<!-- CHANGE PASSWORD -->
+
+<div class="tab-pane fade" id="change">
+
+<form id="changePasswordForm">
+
+<div class="mb-3">
+<label>Old Password</label>
+<input type="password" id="oldPassword" class="form-control">
+<div id="oldPasswordError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>New Password</label>
+<input type="password" id="newPassword" class="form-control">
+<div id="newPasswordError" class="error"></div>
+</div>
+
+<div class="mb-3">
+<label>Confirm New Password</label>
+<input type="password" id="confirmNewPassword" class="form-control">
+<div id="confirmNewPasswordError" class="error"></div>
+</div>
+
+<button class="btn btn-warning w-100">
+<i class="bi bi-arrow-repeat"></i> Change Password
+</button>
+
+</form>
+
+</div>
+
+
+<!-- FORGET PASSWORD -->
+
+<div class="tab-pane fade" id="forget">
+
+<form id="forgetPasswordForm">
+
+<div class="mb-3">
+<label>Registered Email</label>
+<input type="email" id="forgetEmail" class="form-control">
+<div id="forgetEmailError" class="error"></div>
+</div>
+
+<button class="btn btn-danger w-100">
+<i class="bi bi-envelope"></i> Reset Password
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+$(document).ready(function(){
+
+var emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+// LOGIN
+
+$("#loginForm").submit(function(e){
+
+e.preventDefault();
+var valid=true;
+
+if($("#loginEmail").val()==""){
+$("#loginEmailError").text("Email required");
+valid=false;
+}else if(!emailPattern.test($("#loginEmail").val())){
+$("#loginEmailError").text("Invalid email");
+valid=false;
+}else{
+$("#loginEmailError").text("");
+}
+
+if($("#loginPassword").val()==""){
+$("#loginPasswordError").text("Password required");
+valid=false;
+}else{
+$("#loginPasswordError").text("");
+}
+
+if(valid){
+alert("Login Successful");
+}
+
+});
+
+
+// SIGNUP
+
+$("#signupForm").submit(function(e){
+
+e.preventDefault();
+var valid=true;
+
+if($("#name").val()==""){
+$("#nameError").text("Name required");
+valid=false;
+}else{
+$("#nameError").text("");
+}
+
+if(!emailPattern.test($("#email").val())){
+$("#emailError").text("Invalid Email");
+valid=false;
+}else{
+$("#emailError").text("");
+}
+
+if($("#password").val().length<6){
+$("#passwordError").text("Minimum 6 characters");
+valid=false;
+}else{
+$("#passwordError").text("");
+}
+
+if($("#confirmPassword").val()!=$("#password").val()){
+$("#confirmPasswordError").text("Passwords not match");
+valid=false;
+}else{
+$("#confirmPasswordError").text("");
+}
+
+if(!$("#terms").is(":checked")){
+$("#termsError").text("Accept terms");
+valid=false;
+}else{
+$("#termsError").text("");
+}
+
+if(valid){
+alert("Signup Successful");
+}
+
+});
+
+
+// CHANGE PASSWORD
+
+$("#changePasswordForm").submit(function(e){
+
+e.preventDefault();
+var valid=true;
+
+if($("#oldPassword").val()==""){
+$("#oldPasswordError").text("Enter old password");
+valid=false;
+}else{
+$("#oldPasswordError").text("");
+}
+
+if($("#newPassword").val().length<6){
+$("#newPasswordError").text("Minimum 6 characters");
+valid=false;
+}else{
+$("#newPasswordError").text("");
+}
+
+if($("#confirmNewPassword").val()!=$("#newPassword").val()){
+$("#confirmNewPasswordError").text("Passwords not match");
+valid=false;
+}else{
+$("#confirmNewPasswordError").text("");
+}
+
+if(valid){
+alert("Password Changed");
+}
+
+});
+
+
+// FORGET PASSWORD
+
+$("#forgetPasswordForm").submit(function(e){
+
+e.preventDefault();
+
+if(!emailPattern.test($("#forgetEmail").val())){
+$("#forgetEmailError").text("Enter valid email");
+}else{
+$("#forgetEmailError").text("");
+alert("Reset link sent");
+}
+
+});
+
+});
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

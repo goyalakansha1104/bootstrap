@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced React Dashboard</title>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 transition-all">
+    <div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+function App() {
+    const [dark, setDark] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', dark);
+    }, [dark]);
+
+    return (
+        <div className="min-h-screen text-gray-800 dark:text-white">
+            <Header dark={dark} setDark={setDark} />
+            <Scoreboard />
+            <Footer />
+        </div>
+    );
+}
+
+function Header({ dark, setDark }) {
+    return (
+        <div className="flex justify-between items-center p-5 bg-indigo-600 text-white shadow-lg">
+            <h1 className="text-xl font-bold">🚀 Dashboard</h1>
+            <button
+                onClick={() => setDark(!dark)}
+                className="bg-white text-black px-3 py-1 rounded-lg"
+            >
+                {dark ? "☀ Light" : "🌙 Dark"}
+            </button>
+        </div>
+    );
+}
+
+function Footer() {
+    return (
+        <div className="text-center p-4 text-sm opacity-70">
+            © 2026 | Advanced React UI ✨
+        </div>
+    );
+}
+
+function Scoreboard() {
+    const [score, setScore] = useState(0);
+    const [history, setHistory] = useState([]);
+    const [notification, setNotification] = useState("");
+    const chartRef = useRef(null);
+    const chartInstance = useRef(null);
+
+    // Load from localStorage
+    useEffect(() => {
+        const saved = JSON.parse(localStorage.getItem("scoreData"));
+        if (saved) {
+            setScore(saved.score);
+            setHistory(saved.history);
+        }
+    }, []);
+
+    // Save to localStorage
+    useEffect(() => {
+        localStorage.setItem("scoreData", JSON.stringify({ score, history }));
+    }, [score, history]);
+
+    // Chart
+    useEffect(() => {
+        if (chartInstance.current) {
+            chartInstance.current.destroy();
+        }
+
+        chartInstance.current = new Chart(chartRef.current, {
+            type: 'line',
+            data: {
+                labels: history.map((_, i) => i + 1),
+                datasets: [{
+                    label: 'Score History',
+                    data: history,
+                    borderWidth: 2
+                }]
+            }
+        });
+    }, [history]);
+
+    const increase = () => {
+        const newScore = score + 1;
+        setScore(newScore);
+        setHistory([...history, newScore]);
+
+        setNotification("Score Increased! 🚀");
+        setTimeout(() => setNotification(""), 1500);
+    };
+
+    const reset = () => {
+        setScore(0);
+        setHistory([]);
+        setNotification("Reset Done 🔄");
+        setTimeout(() => setNotification(""), 1500);
+    };
+
+    return (
+        <div className="max-w-3xl mx-auto mt-10 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-xl text-center">
+            <h2 className="text-2xl font-semibold mb-4">📊 Performance Tracker</h2>
+
+            {notification && (
+                <div className="mb-4 p-2 bg-green-500 text-white rounded animate-bounce">
+                    {notification}
+                </div>
+            )}
+
+            <div className="text-6xl font-bold mb-4">
+                {score}
+            </div>
+
+            <div className="space-x-4 mb-6">
+                <button onClick={increase} className="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600">
+                    ➕ Increase
+                </button>
+
+                <button onClick={reset} className="bg-gray-300 px-4 py-2 rounded-lg hover:bg-gray-400">
+                    🔄 Reset
+                </button>
+            </div>
+
+            <canvas ref={chartRef}></canvas>
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

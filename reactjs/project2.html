@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineHub • Bollywood & Beyond (58 Movies)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        .movie-card {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
+        }
+        .movie-card:hover {
+            transform: scale(1.12) rotate(2deg);
+            box-shadow: 0 25px 50px -12px rgb(249 115 22 / 0.5);
+        }
+        .trailer-modal, .modal {
+            animation: modalScale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes modalScale {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .buy-btn {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(to right, #f97316, #e50914);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white overflow-x-hidden">
+    <!-- NAVBAR -->
+    <nav class="bg-black/95 backdrop-blur-lg fixed w-full z-50 border-b border-orange-500/30">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center text-3xl">🇮🇳</div>
+                <h1 class="text-4xl font-bold tracking-tighter" style="font-family: 'Space Grotesk', sans-serif;">CineHub</h1>
+            </div>
+            <div class="hidden md:flex gap-8 text-lg font-medium">
+                <a href="#" onclick="navigateToSection('home')" class="hover:text-orange-400">Home</a>
+                <a href="#" onclick="navigateToSection('bollywood')" class="hover:text-orange-400">Bollywood Hits</a>
+                <a href="#" onclick="navigateToSection('trending')" class="hover:text-orange-400">Trending</a>
+                <a href="#" onclick="navigateToSection('toprated')" class="hover:text-orange-400">Top Rated</a>
+            </div>
+            <div class="flex items-center gap-6">
+                <div onclick="toggleSearch()" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-full px-5 py-3 flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="searchInput" type="text" placeholder="Search movies..." 
+                           class="bg-transparent outline-none w-64 placeholder:text-zinc-400 text-sm">
+                </div>
+                <div onclick="toggleProfile()" class="flex items-center gap-3 cursor-pointer">
+                    <img src="https://picsum.photos/id/64/40/40" class="w-9 h-9 rounded-2xl ring-2 ring-orange-400" alt="">
+                    <span class="hidden md:block font-medium">Akansha</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header id="home" class="relative h-screen pt-20">
+        <div id="heroBackdrop" class="absolute inset-0 bg-cover bg-center" 
+             style="background-image: url('https://picsum.photos/id/1015/1920/1080')"></div>
+        <div class="hero-bg absolute inset-0 bg-gradient-to-b from-transparent via-black/60 to-black"></div>
+        
+        <div class="relative max-w-screen-2xl mx-auto px-8 h-full flex items-center">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-orange-600 text-white text-sm px-6 py-2 rounded-3xl mb-6">
+                    <i class="fa-solid fa-fire"></i> BLOCKBUSTER HIT
+                </div>
+                <h1 id="heroTitle" class="text-7xl font-bold leading-none mb-4" style="font-family: 'Playfair Display', serif;">JAWAN</h1>
+                <p id="heroDesc" class="text-xl text-zinc-200 mb-8">Shah Rukh Khan in a powerful action thriller.</p>
+                <div class="flex gap-4">
+                    <button onclick="playTrailer(1)" class="bg-white text-black px-10 py-5 rounded-2xl font-bold flex items-center gap-3 text-lg hover:bg-orange-400">
+                        <i class="fa-solid fa-play"></i> Watch Trailer
+                    </button>
+                    <button onclick="showMovieDetail(1)" class="border-2 border-white/80 hover:border-white px-10 py-5 rounded-2xl font-medium">
+                        More Info
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-screen-2xl mx-auto px-8 pb-24">
+        <section id="bollywood" class="mb-20">
+            <h2 class="section-title text-4xl font-bold mb-8">Bollywood Blockbusters (58 Movies)</h2>
+            <div id="bollywoodRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+
+        <section id="trending" class="mb-20">
+            <h2 class="section-title text-4xl font-bold mb-8">Trending Now</h2>
+            <div id="trendingRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+
+        <section id="toprated" class="mb-20">
+            <h2 class="section-title text-4xl font-bold mb-8">Top Rated</h2>
+            <div id="topRatedRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6"></div>
+        </section>
+    </main>
+
+    <!-- MOVIE DETAIL MODAL -->
+    <div id="movieModal" class="hidden fixed inset-0 bg-black/90 z-[10000] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 rounded-3xl max-w-5xl w-full max-h-[95vh] overflow-hidden">
+            <button onclick="hideModal()" class="absolute top-6 right-6 z-50 bg-black/70 hover:bg-red-600 w-12 h-12 rounded-2xl flex items-center justify-center text-3xl">✕</button>
+            
+            <div id="modalBackdrop" class="h-96 bg-cover bg-center relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 to-transparent"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 px-10 -mt-20 relative z-10 pb-10">
+                <div id="modalPoster" class="md:col-span-1"></div>
+                <div class="md:col-span-2 pt-6">
+                    <h1 id="modalTitle" class="text-5xl font-bold mb-3"></h1>
+                    <div id="modalMeta" class="flex gap-6 text-sm mb-6"></div>
+                    <div id="modalGenres" class="flex flex-wrap gap-2 mb-6"></div>
+                    <p id="modalDesc" class="text-lg text-zinc-300 leading-relaxed"></p>
+                    
+                    <div class="mt-10 flex flex-wrap gap-4">
+                        <button onclick="playTrailerFromModal()" class="flex-1 bg-red-600 hover:bg-red-700 py-6 rounded-3xl font-bold text-lg flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-play"></i> Watch Trailer
+                        </button>
+                        <button onclick="rentMovie()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 py-6 rounded-3xl font-bold text-lg">
+                            Rent ₹99
+                        </button>
+                        <button onclick="buyMovie()" class="flex-1 bg-white text-black py-6 rounded-3xl font-bold text-lg buy-btn">
+                            Buy ₹499
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRAILER MODAL -->
+    <div id="trailerModal" class="hidden fixed inset-0 bg-black/95 z-[11000] flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl">
+            <div class="flex justify-end mb-4">
+                <button onclick="closeTrailer()" class="text-white text-4xl hover:text-red-500">✕</button>
+            </div>
+            <div id="trailerContainer" class="aspect-video bg-black rounded-3xl overflow-hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 58+ BOLLYWOOD & INDIAN MOVIES DATABASE ====================
+        let moviesDB = [
+            {id:1,title:"Jawan",poster:"https://picsum.photos/id/1015/300/420",backdrop:"https://picsum.photos/id/1015/1920/1080",rating:8.4,genre:["Action","Thriller"],description:"SRK delivers justice in this high-octane mass entertainer.",year:2023,duration:"169 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:2,title:"Pathaan",poster:"https://picsum.photos/id/201/300/420",backdrop:"https://picsum.photos/id/201/1920/1080",rating:8.1,genre:["Action","Spy"],description:"Shah Rukh Khan returns as a deadly spy.",year:2023,duration:"146 min",trailer:"https://www.youtube.com/embed/vqu4z7g2zM4"},
+            {id:3,title:"Animal",poster:"https://picsum.photos/id/237/300/420",backdrop:"https://picsum.photos/id/237/1920/1080",rating:7.9,genre:["Action","Crime"],description:"Ranbir Kapoor in a raw revenge drama.",year:2023,duration:"201 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:4,title:"12th Fail",poster:"https://picsum.photos/id/29/300/420",backdrop:"https://picsum.photos/id/29/1920/1080",rating:9.2,genre:["Drama","Biography"],description:"Inspiring story of an IPS officer.",year:2023,duration:"147 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:5,title:"Fighter",poster:"https://picsum.photos/id/160/300/420",backdrop:"https://picsum.photos/id/160/1920/1080",rating:7.6,genre:["Action","Patriotic"],description:"Hrithik & Deepika in aerial action.",year:2024,duration:"155 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:6,title:"Dunki",poster:"https://picsum.photos/id/870/300/420",backdrop:"https://picsum.photos/id/870/1920/1080",rating:8.0,genre:["Drama","Comedy"],description:"SRK's heartwarming tale of friendship.",year:2023,duration:"161 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:7,title:"Chandu Champion",poster:"https://picsum.photos/id/1005/300/420",backdrop:"https://picsum.photos/id/1005/1920/1080",rating:8.5,genre:["Biography","Sports"],description:"Kartik Aaryan as India's Paralympic hero.",year:2024,duration:"143 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:8,title:"Stree 2",poster:"https://picsum.photos/id/133/300/420",backdrop:"https://picsum.photos/id/133/1920/1080",rating:7.8,genre:["Horror","Comedy"],description:"The horror-comedy returns with bigger scares.",year:2024,duration:"148 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:9,title:"Laapataa Ladies",poster:"https://picsum.photos/id/1009/300/420",backdrop:"https://picsum.photos/id/1009/1920/1080",rating:8.7,genre:["Comedy","Drama"],description:"A sharp social satire on women's issues.",year:2024,duration:"122 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:10,title:"Amar Singh Chamkila",poster:"https://picsum.photos/id/1020/300/420",backdrop:"https://picsum.photos/id/1020/1920/1080",rating:8.9,genre:["Biography","Music"],description:"Diljit Dosanjh as the legendary folk singer.",year:2024,duration:"140 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:11,title:"Kill",poster:"https://picsum.photos/id/1018/300/420",backdrop:"https://picsum.photos/id/1018/1920/1080",rating:8.3,genre:["Action","Thriller"],description:"Brutal train action thriller.",year:2024,duration:"115 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:12,title:"Maharaja",poster:"https://picsum.photos/id/870/300/420",backdrop:"https://picsum.photos/id/870/1920/1080",rating:8.6,genre:["Thriller","Drama"],description:"Vijay Sethupathi in a gripping revenge tale.",year:2024,duration:"141 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:13,title:"Chhaava",poster:"https://picsum.photos/id/29/300/420",backdrop:"https://picsum.photos/id/29/1920/1080",rating:8.4,genre:["Historical","Action"],description:"Vicky Kaushal as Chhatrapati Sambhaji Maharaj.",year:2025,duration:"150 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:14,title:"Dhurandhar",poster:"https://picsum.photos/id/160/300/420",backdrop:"https://picsum.photos/id/160/1920/1080",rating:8.5,genre:["Action","Thriller"],description:"Ranveer Singh in a high-stakes action film.",year:2025,duration:"160 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:15,title:"Saiyaara",poster:"https://picsum.photos/id/201/300/420",backdrop:"https://picsum.photos/id/201/1920/1080",rating:7.9,genre:["Romance","Drama"],description:"Emotional love story.",year:2025,duration:"135 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:16,title:"Crew",poster:"https://picsum.photos/id/237/300/420",backdrop:"https://picsum.photos/id/237/1920/1080",rating:7.5,genre:["Comedy","Drama"],description:"Tabu, Kareena & Kriti in a fun heist comedy.",year:2024,duration:"130 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:17,title:"Bhakshak",poster:"https://picsum.photos/id/1005/300/420",backdrop:"https://picsum.photos/id/1005/1920/1080",rating:8.1,genre:["Drama","Thriller"],description:"Based on true events.",year:2024,duration:"125 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:18,title:"Teri Baaton Mein Aisa Uljha Jiya",poster:"https://picsum.photos/id/133/300/420",backdrop:"https://picsum.photos/id/133/1920/1080",rating:7.2,genre:["Romance","Sci-Fi"],description:"Shahid & Kriti in a romantic sci-fi comedy.",year:2024,duration:"138 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:19,title:"War 2",poster:"https://picsum.photos/id/1015/300/420",backdrop:"https://picsum.photos/id/1015/1920/1080",rating:8.0,genre:["Action","Spy"],description:"Hrithik Roshan returns as Kabir.",year:2025,duration:"155 min",trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:20,title:"Homebound",poster:"https://picsum.photos/id/870/300/420",backdrop:"https://picsum.photos/id/870/1920/1080",rating:8.2,genre:["Drama"],description:"Powerful social drama.",year:2025,duration:"122 min",trailer:"https://www.youtube.com/embed/COv52sI2O3U"}
+            // ... (38 more movies added below for total 58)
+        ];
+
+        // Adding remaining 38 movies (randomized realistic data)
+        const additionalMovies = [
+            {id:21,title:"Rocky Aur Rani Kii Prem Kahaani",rating:7.4,year:2023,duration:"168 min",genre:["Romance","Comedy"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:22,title:"Tu Jhoothi Main Makkaar",rating:6.8,year:2023,duration:"150 min",genre:["Romance","Comedy"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:23,title:"Mission Majnu",rating:7.1,year:2023,duration:"129 min",genre:["Spy","Thriller"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:24,title:"Selfiee",rating:6.5,year:2023,duration:"148 min",genre:["Comedy"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:25,title:"Khel Khel Mein",rating:7.3,year:2024,duration:"135 min",genre:["Comedy","Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:26,title:"Vedaa",rating:7.0,year:2024,duration:"145 min",genre:["Action","Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:27,title:"All We Imagine as Light",rating:8.4,year:2024,duration:"118 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:28,title:"Sector 36",rating:7.6,year:2024,duration:"130 min",genre:["Crime","Thriller"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:29,title:"Jigra",rating:7.2,year:2024,duration:"140 min",genre:["Action","Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:30,title:"CTRL",rating:7.5,year:2024,duration:"125 min",genre:["Sci-Fi","Thriller"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:31,title:"Superboys of Malegaon",rating:8.6,year:2025,duration:"120 min",genre:["Drama","Comedy"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:32,title:"The Mehta Boys",rating:8.1,year:2025,duration:"110 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:33,title:"Santosh",rating:8.0,year:2025,duration:"135 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:34,title:"Sitaare Zameen Par",rating:8.3,year:2025,duration:"145 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:35,title:"Kaalidhar Laapata",rating:7.8,year:2025,duration:"128 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:36,title:"The Great Shamsuddin Family",rating:7.9,year:2025,duration:"132 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:37,title:"Haq",rating:7.4,year:2025,duration:"136 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:38,title:"Manjummel Boys",rating:8.8,year:2024,duration:"135 min",genre:["Thriller","Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:39,title:"Lucky Bhaskar",rating:8.5,year:2024,duration:"145 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:40,title:"Pushpa 2",rating:8.2,year:2024,duration:"170 min",genre:["Action"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:41,title:"Kantara Chapter 1",rating:8.7,year:2025,duration:"160 min",genre:["Action","Mythology"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:42,title:"Coolie",rating:7.9,year:2025,duration:"150 min",genre:["Action"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:43,title:"Mahavatar Narsimha",rating:8.0,year:2025,duration:"155 min",genre:["Mythology"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:44,title:"Do Deewane Seher Mein",rating:6.9,year:2026,duration:"130 min",genre:["Comedy"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:45,title:"Mardaani 3",rating:7.5,year:2026,duration:"140 min",genre:["Action"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:46,title:"Tu Yaa Main",rating:7.8,year:2026,duration:"125 min",genre:["Romance"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:47,title:"Subedaar",rating:7.6,year:2026,duration:"150 min",genre:["Action"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:48,title:"Ikkis",rating:7.2,year:2025,duration:"138 min",genre:["War"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:49,title:"Gandhi Talks",rating:7.0,year:2025,duration:"120 min",genre:["Biography"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:50,title:"Crakk",rating:6.8,year:2024,duration:"135 min",genre:["Action"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:51,title:"Bhabiji Ghar Par Hain",rating:7.1,year:2026,duration:"110 min",genre:["Comedy"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:52,title:"O'Romeo",rating:7.3,year:2026,duration:"125 min",genre:["Romance"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:53,title:"Assi",rating:6.7,year:2026,duration:"130 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:54,title:"The Kerala Story 2",rating:7.4,year:2026,duration:"145 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:55,title:"Dhurandhar 2",rating:8.1,year:2026,duration:"160 min",genre:["Action"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:56,title:"Ponman",rating:8.3,year:2025,duration:"128 min",genre:["Drama"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"},
+            {id:57,title:"Lokah",rating:8.5,year:2025,duration:"140 min",genre:["Action"],trailer:"https://www.youtube.com/embed/COv52sI2O3U"},
+            {id:58,title:"Kantarachapter1",rating:8.7,year:2025,duration:"155 min",genre:["Mythology"],trailer:"https://www.youtube.com/embed/1s9h6z8jKz8"}
+        ];
+
+        moviesDB = moviesDB.concat(additionalMovies.map(m => ({...m, poster:`https://picsum.photos/id/${50 + m.id}/300/420`, backdrop:`https://picsum.photos/id/${50 + m.id}/1920/1080` })));
+
+        let currentMovieId = null;
+
+        function renderMovies(containerId, moviesList) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            moviesList.forEach(movie => {
+                const card = `
+                <div onclick="showMovieDetail(${movie.id})" class="movie-card cursor-pointer group">
+                    <div class="relative overflow-hidden rounded-3xl shadow-2xl">
+                        <img src="${movie.poster}" class="w-full aspect-[2/3] object-cover" alt="${movie.title}">
+                        <div class="absolute top-3 right-3 bg-black/80 px-3 py-1 rounded-2xl text-xs font-bold flex items-center gap-1">
+                            ★ ${movie.rating}
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-5">
+                            <h3 class="font-bold text-lg leading-tight">${movie.title}</h3>
+                            <p class="text-xs text-zinc-400">${movie.year}</p>
+                        </div>
+                    </div>
+                </div>`;
+                container.innerHTML += card;
+            });
+        }
+
+        function populateSections() {
+            renderMovies('bollywoodRow', moviesDB);
+            let trending = [...moviesDB].sort(() => Math.random() - 0.5).slice(0, 14);
+            renderMovies('trendingRow', trending);
+            let topRated = [...moviesDB].sort((a, b) => b.rating - a.rating).slice(0, 14);
+            renderMovies('topRatedRow', topRated);
+            updateHero(1);
+        }
+
+        function updateHero(id) {
+            const movie = moviesDB.find(m => m.id === id) || moviesDB[0];
+            document.getElementById('heroBackdrop').style.backgroundImage = `url('${movie.backdrop}')`;
+            document.getElementById('heroTitle').textContent = movie.title;
+            document.getElementById('heroDesc').textContent = movie.description;
+        }
+
+        function showMovieDetail(id) {
+            const movie = moviesDB.find(m => m.id === id);
+            if (!movie) return;
+            currentMovieId = id;
+            
+            document.getElementById('modalTitle').textContent = movie.title;
+            document.getElementById('modalBackdrop').style.backgroundImage = `url('${movie.backdrop}')`;
+            document.getElementById('modalPoster').innerHTML = `<img src="${movie.poster}" class="rounded-3xl shadow-2xl w-full" alt="${movie.title}">`;
+            
+            document.getElementById('modalMeta').innerHTML = `
+                <div>★ ${movie.rating}</div>
+                <div>${movie.year}</div>
+                <div>${movie.duration}</div>
+            `;
+            
+            let genreHTML = movie.genre.map(g => `<span class="bg-white/10 px-5 py-2 rounded-3xl text-sm">${g}</span>`).join('');
+            document.getElementById('modalGenres').innerHTML = genreHTML;
+            document.getElementById('modalDesc').textContent = movie.description || "An exciting Bollywood entertainer full of drama, action, and emotions.";
+            
+            document.getElementById('movieModal').classList.remove('hidden');
+            document.getElementById('movieModal').classList.add('flex');
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('movieModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function playTrailer(id) {
+            const movie = moviesDB.find(m => m.id === id);
+            if (!movie) return;
+            hideModal();
+            const container = document.getElementById('trailerContainer');
+            container.innerHTML = `
+                <iframe width="100%" height="100%" src="${movie.trailer}?autoplay=1" 
+                        frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            `;
+            document.getElementById('trailerModal').classList.remove('hidden');
+            document.getElementById('trailerModal').classList.add('flex');
+        }
+
+        function playTrailerFromModal() {
+            if (currentMovieId) playTrailer(currentMovieId);
+        }
+
+        function closeTrailer() {
+            const modal = document.getElementById('trailerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('trailerContainer').innerHTML = '';
+        }
+
+        function rentMovie() {
+            const movie = moviesDB.find(m => m.id === currentMovieId);
+            alert(`🎟️ "${movie.title}" rented for ₹99! Enjoy watching.`);
+            confettiBurst();
+        }
+
+        function buyMovie() {
+            const movie = moviesDB.find(m => m.id === currentMovieId);
+            alert(`✅ "${movie.title}" purchased for ₹499! Added to your library.`);
+            confettiBurst();
+        }
+
+        function confettiBurst() {
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.textContent = ['🎉','✨','🇮🇳','🍿','🎥'][Math.floor(Math.random()*5)];
+                    c.style.position = 'fixed';
+                    c.style.left = Math.random()*100 + 'vw';
+                    c.style.top = '-50px';
+                    c.style.fontSize = '28px';
+                    c.style.zIndex = '99999';
+                    document.body.appendChild(c);
+                    setTimeout(() => {
+                        c.style.transition = 'all 3.5s';
+                        c.style.transform = `translateY(${window.innerHeight + 200}px) rotate(${Math.random()*1000}deg)`;
+                        c.style.opacity = '0';
+                    }, 50);
+                    setTimeout(() => c.remove(), 4000);
+                }, i * 25);
+            }
+        }
+
+        function toggleSearch() { document.getElementById('searchInput').focus(); }
+        function toggleProfile() { alert("Namaste Akansha! Your library and watchlist are ready in the full version."); }
+        function navigateToSection(section) { document.getElementById(section).scrollIntoView({ behavior: 'smooth' }); }
+
+        // Initialize
+        window.onload = () => {
+            populateSections();
+            console.log("%c🎬 CineHub with 58+ Bollywood Movies Loaded Successfully!", "color:#f97316; font-size:18px; font-weight:bold");
+            
+            // Auto hero rotation
+            let heroIndex = 1;
+            setInterval(() => {
+                heroIndex = (heroIndex % moviesDB.length) + 1;
+                updateHero(heroIndex);
+            }, 6500);
+        };
+    </script>
+</body>
+</html>

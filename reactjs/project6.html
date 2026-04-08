@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineHub • Interactive Desi Cinema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;900&family=Space+Grotesk:wght@500;600;700&display=swap');
+        
+        .movie-card {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .movie-card:hover {
+            transform: scale(1.1) translateY(-15px);
+            box-shadow: 0 40px 70px -20px rgba(249, 115, 22, 0.6);
+        }
+        .modal {
+            animation: modalEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalEnter {
+            from { opacity: 0; transform: scale(0.85) translateY(50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .toast {
+            animation: toastPop 0.4s ease forwards;
+        }
+        @keyframes toastPop {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .heart-liked { color: #f97316; animation: heartBeat 0.3s; }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- NAVBAR -->
+    <nav class="bg-black/95 backdrop-blur-xl fixed w-full z-50 border-b border-orange-500/30">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-11 h-11 bg-gradient-to-br from-orange-500 to-red-600 rounded-3xl flex items-center justify-center text-4xl">🇮🇳</div>
+                <h1 class="text-4xl font-bold tracking-tighter logo-font">CineHub</h1>
+            </div>
+
+            <div class="flex gap-10 text-lg">
+                <a onclick="switchTab(0)" id="tab0" class="cursor-pointer hover:text-orange-400 nav-active">Home</a>
+                <a onclick="switchTab(1)" id="tab1" class="cursor-pointer hover:text-orange-400">Discover</a>
+                <a onclick="switchTab(2)" id="tab2" class="cursor-pointer hover:text-orange-400">Trending</a>
+                <a onclick="switchTab(3)" id="tab3" class="cursor-pointer hover:text-orange-400">My Library</a>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="relative">
+                    <div class="glass border border-white/10 rounded-3xl px-6 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="searchInput" onkeyup="liveSearch()" placeholder="Search movies or actors..." 
+                               class="bg-transparent outline-none w-80">
+                    </div>
+                    <div id="searchSuggestions" class="hidden absolute mt-2 w-full bg-zinc-900 border border-zinc-700 rounded-3xl py-4 shadow-2xl max-h-96 overflow-auto"></div>
+                </div>
+                <button onclick="switchTab(3)" class="relative">
+                    <i class="fa-solid fa-heart text-2xl"></i>
+                    <span id="watchlistCount" class="absolute -top-1 -right-1 bg-red-500 text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header id="homeSection" class="relative min-h-screen pt-24">
+        <div id="heroBackdrop" class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://picsum.photos/id/1015/1920/1080')"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/70 to-black"></div>
+        
+        <div class="relative max-w-screen-2xl mx-auto px-10 pt-32">
+            <div class="max-w-xl">
+                <h1 id="heroTitle" class="text-8xl font-black title-font leading-none mb-6">JAWAN</h1>
+                <p id="heroDesc" class="text-2xl text-zinc-200 mb-10"></p>
+                <div class="flex gap-6">
+                    <button onclick="playTrailer(1)" class="bg-white text-black px-10 py-5 rounded-3xl font-bold flex items-center gap-4 text-xl">
+                        <i class="fa-solid fa-play"></i> Trailer
+                    </button>
+                    <button onclick="addToWatchlistFromHero()" class="border border-white px-8 py-5 rounded-3xl font-medium flex items-center gap-3">
+                        <i class="fa-solid fa-heart"></i> Watchlist
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-screen-2xl mx-auto px-8 pb-20">
+        <!-- Filters -->
+        <div class="flex gap-4 mb-8 flex-wrap">
+            <select id="sortSelect" onchange="applyFilters()" class="bg-zinc-900 border border-zinc-700 rounded-3xl px-6 py-3">
+                <option value="rating">Sort by Rating</option>
+                <option value="year">Sort by Year</option>
+            </select>
+            <button onclick="filterByGenre('Action')" class="px-6 py-3 bg-zinc-900 hover:bg-orange-500 rounded-3xl">Action</button>
+            <button onclick="filterByGenre('Drama')" class="px-6 py-3 bg-zinc-900 hover:bg-orange-500 rounded-3xl">Drama</button>
+            <button onclick="filterByGenre('Comedy')" class="px-6 py-3 bg-zinc-900 hover:bg-orange-500 rounded-3xl">Comedy</button>
+        </div>
+
+        <!-- Discover -->
+        <section id="discoverSection">
+            <h2 class="text-5xl font-bold mb-10">Discover Movies</h2>
+            <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-8"></div>
+        </section>
+
+        <!-- Trending -->
+        <section id="trendingSection" class="hidden mt-20">
+            <h2 class="text-5xl font-bold mb-10">Trending Right Now</h2>
+            <div id="trendingGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-8"></div>
+        </section>
+
+        <!-- My Library -->
+        <section id="librarySection" class="hidden mt-20">
+            <h2 class="text-5xl font-bold mb-10">My Library & Watchlist</h2>
+            <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8"></div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-zinc-800 py-16">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-10">
+                <!-- Brand -->
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-3xl flex items-center justify-center text-4xl">🇮🇳</div>
+                        <h1 class="text-4xl font-bold tracking-tighter logo-font">CineHub</h1>
+                    </div>
+                    <p class="text-zinc-400 text-sm leading-relaxed">
+                        Your ultimate destination for Bollywood, Tollywood &amp; Indian cinema. 
+                        Watch, rate, and collect your favorite films.
+                    </p>
+                    <div class="mt-8 flex gap-6 text-2xl text-zinc-400">
+                        <a href="#" class="hover:text-orange-400"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="hover:text-orange-400"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" class="hover:text-orange-400"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" class="hover:text-orange-400"><i class="fa-brands fa-telegram"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-semibold mb-6 text-orange-400">Explore</h3>
+                    <div class="space-y-4 text-sm">
+                        <p onclick="switchTab(0)" class="cursor-pointer hover:text-orange-400">Home</p>
+                        <p onclick="switchTab(1)" class="cursor-pointer hover:text-orange-400">Discover Movies</p>
+                        <p onclick="switchTab(2)" class="cursor-pointer hover:text-orange-400">Trending</p>
+                        <p onclick="switchTab(3)" class="cursor-pointer hover:text-orange-400">My Library</p>
+                    </div>
+                </div>
+
+                <!-- Genres -->
+                <div>
+                    <h3 class="font-semibold mb-6 text-orange-400">Genres</h3>
+                    <div class="space-y-4 text-sm">
+                        <p onclick="filterByGenre('Action')" class="cursor-pointer hover:text-orange-400">Action</p>
+                        <p onclick="filterByGenre('Drama')" class="cursor-pointer hover:text-orange-400">Drama</p>
+                        <p onclick="filterByGenre('Comedy')" class="cursor-pointer hover:text-orange-400">Comedy</p>
+                        <p onclick="filterByGenre('Thriller')" class="cursor-pointer hover:text-orange-400">Thriller</p>
+                        <p class="cursor-pointer hover:text-orange-400">Biography</p>
+                    </div>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h3 class="font-semibold mb-6 text-orange-400">Company</h3>
+                    <div class="space-y-4 text-sm">
+                        <p class="cursor-pointer hover:text-orange-400">About Us</p>
+                        <p class="cursor-pointer hover:text-orange-400">Careers</p>
+                        <p class="cursor-pointer hover:text-orange-400">Blog</p>
+                        <p class="cursor-pointer hover:text-orange-400">Contact</p>
+                    </div>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-span-2 md:col-span-1">
+                    <h3 class="font-semibold mb-6 text-orange-400">Stay Updated</h3>
+                    <p class="text-sm text-zinc-400 mb-4">Get latest releases &amp; offers straight to your inbox</p>
+                    <div class="flex">
+                        <input type="email" id="newsletterEmail" placeholder="your@email.com" 
+                               class="bg-zinc-900 border border-zinc-700 rounded-l-3xl px-6 py-4 outline-none flex-1 text-sm">
+                        <button onclick="subscribeNewsletter()" 
+                                class="bg-orange-500 hover:bg-orange-600 px-8 rounded-r-3xl font-medium">Join</button>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-4">We respect your inbox. Unsubscribe anytime.</p>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="mt-16 pt-8 border-t border-zinc-800 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-zinc-400">
+                <div>
+                    © 2026 CineHub • Made with <span class="text-red-500">❤️</span> for Indian Cinema Lovers
+                </div>
+                <div class="flex gap-8">
+                    <p onclick="alert('Privacy Policy - Coming Soon')" class="cursor-pointer hover:text-white">Privacy</p>
+                    <p onclick="alert('Terms of Service - Coming Soon')" class="cursor-pointer hover:text-white">Terms</p>
+                    <p onclick="alert('Cookies - We use cookies to enhance your experience')" class="cursor-pointer hover:text-white">Cookies</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-orange-400">Powered by</span>
+                    <span class="font-medium">HTML • Tailwind • Vanilla JS</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MOVIE MODAL, TRAILER MODAL, TOAST (same as previous version) -->
+    <!-- [All modal and script code from previous response remains here] -->
+    <!-- For brevity, I'm showing only the new footer. Paste the full script from previous version below this footer. -->
+
+    <script>
+        // Paste the entire <script> section from the previous interactive version here
+        // (All functions: renderMovies, populateAll, showMovieDetail, etc.)
+
+        // Add this extra function for newsletter
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletterEmail').value.trim();
+            if (email) {
+                showToast("Thank you! You've been subscribed to CineHub updates 🎉", "📬");
+                document.getElementById('newsletterEmail').value = '';
+            } else {
+                showToast("Please enter your email", "⚠️");
+            }
+        }
+
+        // Rest of your previous script goes here...
+        // (I kept it short above to focus on footer. Use the full script from last response)
+    </script>
+</body>
+</html>

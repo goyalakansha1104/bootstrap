@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Authentication Forms</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<style>
+    body {
+        min-height: 100vh;
+        background: linear-gradient(-45deg, #cad3fa, #cc9efa, #d1acf9, #b4cef9);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .card {
+        backdrop-filter: blur(15px);
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: rgb(11, 11, 11);
+    }
+
+    .card-header {
+        background: rgba(0, 0, 0, 0.3) !important;
+        border-bottom: none;
+    }
+
+    .form-control, .form-select {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: rgb(16, 16, 16);
+    }
+
+    .form-control::placeholder {
+        color: #0b0b0b;
+    }
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: none;
+        background: rgba(251, 245, 245, 0.3);
+        color: rgb(10, 10, 10);
+    }
+
+    label {
+        color: #0a0a0a;
+    }
+
+    h1 {
+        font-weight: bold;
+        color: rgb(5, 5, 5) !important;
+    }
+</style>
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <h1 class="text-center mb-5 text-primary">User Authentication System</h1>
+
+    <div class="row g-4">
+
+        <!-- LOGIN FORM -->
+        <div class="col-md-6">
+            <div class="card shadow-lg rounded-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Login</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" placeholder="Enter email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" placeholder="Enter password" required>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input">
+                            <label class="form-check-label">Remember Me</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div class="col-md-6">
+            <div class="card shadow-lg rounded-4">
+                <div class="card-header bg-success text-white text-center">
+                    <h4>Sign Up</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="c">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" placeholder="Enter full name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select">
+                                <option selected>Select Gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHANGE PASSWORD FORM -->
+        <div class="col-md-6">
+            <div class="card shadow-lg rounded-4">
+                <div class="card-header bg-warning text-dark text-center">
+                    <h4>Change Password</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100">Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORGET PASSWORD FORM -->
+        <div class="col-md-6">
+            <div class="card shadow-lg rounded-4">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4>Forgot Password</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Registered Email</label>
+                            <input type="email" class="form-control" placeholder="Enter your registered email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Security Question</label>
+                            <input type="text" class="form-control" placeholder="Your first school name">
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100">Reset Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Animated Colorful Bootstrap Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(to right, #ff9a9e, #fad0c4);
+        }
+
+        /* Card Gradient */
+        .custom-card {
+            background: linear-gradient(to right, #a18cd1, #fbc2eb);
+            color: white;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* Card Hover Animation */
+        .custom-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Form Section */
+        .form-section {
+            background: linear-gradient(to right, #84fab0, #8fd3f4);
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: linear-gradient(to right, #fccb90, #d57eeb);
+            animation: slideUp 1.5s ease-in-out;
+        }
+
+        /* Button Animation */
+        .btn-danger {
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background-color: #ff4d4d;
+            transform: scale(1.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Table Hover */
+        table tbody tr:hover {
+            background-color: #ffe0f0;
+            transition: 0.3s;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-warning" href="#"> My Animated Website</a>
+    </div>
+</nav>
+
+<div class="container my-5">
+
+    <!-- Animated Cards -->
+    <div class="row mb-5 text-center">
+        <div class="col-md-4">
+            <div class="card custom-card shadow-lg border-0 rounded-4 p-3">
+                <h5>Creative Design</h5>
+                <p>Modern animated layout with Bootstrap.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card custom-card shadow-lg border-0 rounded-4 p-3">
+                <h5>Responsive</h5>
+                <p>Fully responsive on all devices.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card custom-card shadow-lg border-0 rounded-4 p-3">
+                <h5>Interactive</h5>
+                <p>Hover effects and smooth animations.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated Form -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-6">
+            <div class="card form-section shadow-lg border-0 rounded-4 p-4">
+                <h4 class="text-center mb-4 text-dark">Registration Form</h4>
+
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input type="text" class="form-control rounded-3" placeholder="Enter your name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input type="email" class="form-control rounded-3" placeholder="Enter your email">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Course</label>
+                        <select class="form-select rounded-3">
+                            <option>Web Development</option>
+                            <option>Data Science</option>
+                            <option>Machine Learning</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button class="btn btn-danger rounded-3">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card table-section shadow-lg border-0 rounded-4 p-4">
+                <h4 class="text-center mb-4 text-dark">Student Details</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover text-center bg-white">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>101</td>
+                                <td>Joshef</td>
+                                <td>Web Development</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>102</td>
+                                <td>Elma</td>
+                                <td>Data Science</td>
+                                <td><span class="badge bg-warning text-dark">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>103</td>
+                                <td>Manoj</td>
+                                <td>Machine Learning</td>
+                                <td><span class="badge bg-danger">Inactive</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center p-3 mt-5">
+    © 2026 Animated Colorful Website | Bootstrap Design
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+import React, { useState } from "react";
+
+export default function AuthForms() {
+  const [isLogin, setIsLogin] = useState(true);
+
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: "",
+    remember: false,
+  });
+
+  const [signupData, setSignupData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    gender: "",
+    role: "user",
+    terms: false,
+  });
+
+  const handleLoginChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setLoginData({
+      ...loginData,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleSignupChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setSignupData({
+      ...signupData,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    console.log("Login Data:", loginData);
+  };
+
+  const handleSignupSubmit = (e) => {
+    e.preventDefault();
+    console.log("Signup Data:", signupData);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white p-6 rounded-2xl shadow-lg w-96">
+        <h2 className="text-2xl font-bold mb-4 text-center">
+          {isLogin ? "Login" : "Signup"}
+        </h2>
+
+        {isLogin ? (
+          <form onSubmit={handleLoginSubmit}>
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              value={loginData.email}
+              onChange={handleLoginChange}
+              className="w-full p-2 mb-3 border rounded"
+              required
+            />
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={loginData.password}
+              onChange={handleLoginChange}
+              className="w-full p-2 mb-3 border rounded"
+              required
+            />
+
+            <label className="flex items-center mb-3">
+              <input
+                type="checkbox"
+                name="remember"
+                checked={loginData.remember}
+                onChange={handleLoginChange}
+                className="mr-2"
+              />
+              Remember Me
+            </label>
+
+            <button className="w-full bg-blue-500 text-white p-2 rounded">
+              Login
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleSignupSubmit}>
+            <input
+              type="text"
+              name="name"
+              placeholder="Full Name"
+              value={signupData.name}
+              onChange={handleSignupChange}
+              className="w-full p-2 mb-3 border rounded"
+              required
+            />
+
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              value={signupData.email}
+              onChange={handleSignupChange}
+              className="w-full p-2 mb-3 border rounded"
+              required
+            />
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={signupData.password}
+              onChange={handleSignupChange}
+              className="w-full p-2 mb-3 border rounded"
+              required
+            />
+
+            <div className="mb-3">
+              <label className="block mb-1">Gender:</label>
+              <label className="mr-3">
+                <input
+                  type="radio"
+                  name="gender"
+                  value="male"
+                  onChange={handleSignupChange}
+                /> Male
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="gender"
+                  value="female"
+                  onChange={handleSignupChange}
+                /> Female
+              </label>
+            </div>
+
+            <select
+              name="role"
+              value={signupData.role}
+              onChange={handleSignupChange}
+              className="w-full p-2 mb-3 border rounded"
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            <label className="flex items-center mb-3">
+              <input
+                type="checkbox"
+                name="terms"
+                checked={signupData.terms}
+                onChange={handleSignupChange}
+                className="mr-2"
+                required
+              />
+              Accept Terms & Conditions
+            </label>
+
+            <button className="w-full bg-green-500 text-white p-2 rounded">
+              Signup
+            </button>
+          </form>
+        )}
+
+        <p className="mt-4 text-center">
+          {isLogin ? "Don't have an account?" : "Already have an account?"}
+          <button
+            onClick={() => setIsLogin(!isLogin)}
+            className="text-blue-500 ml-2"
+          >
+            {isLogin ? "Signup" : "Login"}
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
